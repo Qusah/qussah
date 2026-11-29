@@ -2410,3 +2410,103 @@ html.qsheet-open { overflow: hidden; }
 // controls go; a page in another language keeps them, where translating the Arabic reviews does work.
 html[lang="ar"] .s-translate-wrap,
 html[lang="ar"] .s-translate-all-wrap { display: none !important; }
+
+// The gallery before Salla's script hydrates <salla-slider>. Rocket Loader holds that script back for a few seconds
+// after the page has drawn, and until then the slides and thumbs lay out unstyled (a short strip of thumbs and a
+// clipped photo), then the slider builds and the page under it jumps ~220px — what shoppers saw as the page
+// reloading. Here the slots take their final boxes up front: the first photo in the frame, the first four thumbs
+// in a row under it, with the hydrated sizes (desktop 168:7926 / 168:7931, phone 290:9973 / 290:9978).
+.qpd .details-slider:not(.hydrated) {
+  display: block;
+  position: relative;
+  visibility: visible !important;
+
+  > [slot="items"] {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 663.07 / 504.75;
+    border-radius: 29.8px;
+    background: #fff;
+    box-shadow: 0 11.18px 29.8px rgba(8, 32, 51, .07);
+
+    > * {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    > *:nth-child(n + 2) { display: none; }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  > [slot="thumbs"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9.31px;
+    margin: 22.19px 3.44px 0 7.44px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 18.63px;
+
+    > * {
+      position: relative;
+      width: auto;          // Salla's base gives .slide--one-fourth 25% of its cell
+      min-width: 0;
+      height: 180.79px;
+      padding: 0;
+      overflow: hidden;
+    }
+    > *:nth-child(n + 5) { display: none; }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+body:not(.qpd-thumbs-plain) .qpd .details-slider:not(.hydrated) > [slot="thumbs"] > *:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px $qpd-navy;
+}
+
+@media (max-width: 768px) {
+  .qpd .details-slider:not(.hydrated) {
+    > [slot="items"] {
+      aspect-ratio: 371 / 297.49;
+      border-radius: 9.03px;
+      box-shadow: none;
+    }
+    > [slot="thumbs"] {
+      gap: 4.52px;
+      margin: 9.03px 0 0;
+      border-radius: 0;
+
+      > * {
+        height: 84.8px;
+        padding: 2.26px;
+        border-radius: 6.77px;
+        background: #efefef;
+      }
+      img { border-radius: 4.52px; }
+    }
+  }
+  body:not(.qpd-thumbs-plain) .qpd .details-slider:not(.hydrated) > [slot="thumbs"] > *:first-child::after {
+    border-radius: 6.77px;
+  }
+}
+// the zoom button sits on the photo once the slider is built; before that its corner is the thumbs row
+.qpd .details-slider:not(.hydrated) .qpd__zoom { display: none; }
+// the breadcrumb is drawn by Salla's script too: its 36px row (links mode) is kept so the page doesn't drop by it
+body:not(.qpd-crumbs-plain) .qpd-crumbs salla-breadcrumb:not(.hydrated) {
+  display: block;
+  min-height: 36px;
+}
