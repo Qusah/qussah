@@ -100,7 +100,7 @@
 
     &::-webkit-scrollbar { display: none; }
 
-    > .qdhero__card {
+    .qdhero__card {
       flex: none;              // every card the same size, never re-measured
       width: 82%;              // ~18% of the neighbour peeks
       scroll-snap-align: start;
@@ -133,7 +133,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 
-    > .qdhero__card {
+    .qdhero__card {
       min-width: 0;
       gap: 10px;
       padding-top: 7.5px;

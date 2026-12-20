@@ -64,7 +64,7 @@ ride a plain loop first: on Salla a collection is a one-shot iterable.
 {% if names|length and rows|length %}
 <section class="s-block qcmp" id="qcmp-{{ position }}" data-qcmp hidden
          data-c="{{ names|length }}"
-         data-qcmp-products="{% for p in component.products %}{{ p.id }},{% endfor %}"
+         data-qcmp-products="{% if component.products|length %}{{ component.products|map((product) => product.id)|join(',') }}{% endif %}"
          {%- if not raised %} data-flat{% endif %}
          {%- if motion %} data-qcmp-motion{% endif %}
          aria-labelledby="qcmp-title-{{ position }}"

@@ -12,12 +12,18 @@
 // ====================================================================
 
 .qbund__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12.75px;   // Figma's column gap; it shows one row, rows take the same
+  display: block;
   width: 100%;
   max-width: 1367.25px;   // 2 × 677.25 + 12.75 — centred (Figma's row sits 6px right of centre)
-  direction: rtl;
+
+  // Salla's products list: the element is the box, its wrapper the grid
+  .s-products-list-wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12.75px;   // Figma's column gap; it shows one row, rows take the same
+    margin: 0;
+    direction: rtl;
+  }
 }
 
 @media (min-width: 769px) {
@@ -30,10 +36,11 @@
   .qbund .qprods__box { gap: 45.28px; }   // heading block → cards
 
   .qbund__grid {
-    > .qprod { min-height: 535.59px; }   // Figma's card frame
-
-    // the wide card (326:573)
-    .qprod { border-radius: 12.75px; }
+    // the wide card (326:573), Figma's card frame
+    custom-salla-product-card.qprod-js {
+      min-height: 535.59px;
+      border-radius: 12.75px;
+    }
     .qprod__img {
       height: 297.69px;
       border-radius: 6.39px;
@@ -65,8 +72,8 @@
 // ---- mobile: Figma 290:7685 — the products section's grid (290:7925) ----
 @media (max-width: 768px) {
   .qbund__grid {
-    gap: 8px;
+    .s-products-list-wrapper { gap: 8px; }
 
-    > .qprod:not(.qprod--v2) { min-height: 343.83px; }   // the first card's row; v2 sizes itself
+    custom-salla-product-card:not(.qprod--v2) { min-height: 343.83px; }   // the first card's row; v2 sizes itself
   }
 }

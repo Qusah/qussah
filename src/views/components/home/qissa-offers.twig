@@ -31,79 +31,77 @@
 
             {# 2 wide cards #}
             <div class="qoffers__row">
-                {% for product in component.products %}
-                    <article class="qoffer">
-                        {# info (left in RTL) #}
-                        <div class="qoffer__info">
-                            <div class="qoffer__text">
-                                {% if product.brand.name %}<span class="qoffer__cat">{{ product.brand.name }}</span>{% endif %}
-                                <a href="{{ product.url }}" class="qoffer__name">{{ product.name }}</a>
-                                {% if product.subtitle %}<span class="qoffer__sub">{{ product.subtitle }}</span>{% endif %}
-                            </div>
+                {% if component.products|length %}
+                <salla-products-list class="qlist-flat"
+                    source="selected"
+                    source-value="[{{ component.products|map((product) => product.id)|join(',') }}]"
+                    limit="{{ component.products|length }}"
+                    product-card-component="qissa-offer-card">
+                </salla-products-list>
+                {% endif %}
+            </div>
 
-                            {# rating — stars on the RIGHT, (rating) to their left. filled = ★, empty = ☆ #}
-                            {% set rate = product.rating.stars|default(0) %}
-                            {% if rate > 0 %}
-                            <div class="qoffer__star">
-                                <span class="qoffer__star-icons">
-                                    {% for i in 1..5 %}<span class="qoffer__star-ic {{ i <= rate ? 'is-on' : 'is-off' }}">{{ i <= rate ? '★' : '☆' }}</span>{% endfor %}
-                                </span>
-                                <span class="qoffer__star-num">({{ rate }})</span>
-                            </div>
-                            {% endif %}
-
-                            {# price #}
-                            <div class="qoffer__price">
-                                {% if product.is_on_sale %}
-                                    <b class="qoffer__price-now">{{ product.sale_price|money }}</b>
-                                    <s class="qoffer__price-old">{{ product.regular_price|money }}</s>
-                                {% else %}
-                                    <b class="qoffer__price-now">{{ product.price|money }}</b>
-                                {% endif %}
-                            </div>
-
-                            {# countdown — يوم / ساعة / دقيقة / ثانية (duration set by merchant) #}
-                            {% set total_secs = (component.duration_days|default(0)) * 86400 + (component.duration_hours|default(0)) * 3600 + (component.duration_minutes|default(0)) * 60 %}
-                            <div class="qoffer__time" data-secs="{{ total_secs }}" data-key="qoffer-{{ position }}-{{ loop.index }}">
-                                <div class="qoffer__cell"><b data-d>00</b><span>{{ trans('blocks.qissa.countdown_day') }}</span></div>
-                                <div class="qoffer__cell"><b data-h>00</b><span>{{ trans('blocks.qissa.countdown_hour') }}</span></div>
-                                <div class="qoffer__cell"><b data-m>00</b><span>{{ trans('blocks.qissa.countdown_minute') }}</span></div>
-                                <div class="qoffer__cell"><b data-s>00</b><span>{{ trans('blocks.qissa.countdown_second') }}</span></div>
-                            </div>
-
-                            {# buttons — like LEFT, add-to-cart fills RIGHT #}
-                            <div class="qoffer__btns">
-                                <button class="qoffer__like" data-id="{{ product.id }}" onclick="salla.wishlist.toggle({{ product.id }})" aria-label="{{ trans('blocks.qissa.wishlist') }}">
-                                    <i class="sicon-heart"></i>
-                                </button>
-                                {% if product.is_out_of_stock %}
-                                    <button class="qoffer__add qoffer__add--oos" type="button" disabled>
-                                        <span>{{ trans('blocks.qissa.out_of_stock') }}</span>
-                                    </button>
-                                {% else %}
-                                    <button class="qoffer__add" type="button"
-                                        onclick="salla.cart.addItem({ id: {{ product.id }}, quantity: 1 })">
-                                        <span>{{ trans('blocks.qissa.add_to_cart') }}</span>
-                                        <i class="sicon-shopping-bag"></i>
-                                    </button>
-                                {% endif %}
-                            </div>
+            {# one card, copied for each product and filled by js/partials/qissa-list-cards.js #}
+            <template data-card>
+                <article class="qoffer">
+                    {# info (left in RTL) #}
+                    <div class="qoffer__info">
+                        <div class="qoffer__text">
+                            <span class="qoffer__cat" data-if="brand" data-text="brand"></span>
+                            <a class="qoffer__name" data-href data-text="name"></a>
+                            <span class="qoffer__sub" data-if="sub" data-text="sub"></span>
                         </div>
 
-                        {# image (right in RTL) #}
-                        <a href="{{ product.url }}" class="qoffer__img">
-                            {# the card's rule: the merchant's promotion title only (qprod-card.twig) #}
-                            {% if product.is_on_sale and product.promotion_title %}
-                                {% include 'components.partials.qpromo-badge' with { text: product.promotion_title, class: 'qoffer__badge' } %}
-                            {% endif %}
-                            <img src="{{ product.image.url|default(product.images[0].url) }}" alt="{{ product.name }}" loading="lazy"/>
-                        </a>
-                    </article>
-                {% endfor %}
-            </div>
+                        {# rating — stars on the RIGHT, (rating) to their left. filled = ★, empty = ☆ #}
+                        <div class="qoffer__star" data-if="stars">
+                            <span class="qoffer__star-icons">
+                                {% for i in 1..5 %}<span class="qoffer__star-ic"></span>{% endfor %}
+                            </span>
+                            <span class="qoffer__star-num"></span>
+                        </div>
+
+                        {# price #}
+                        <div class="qoffer__price">
+                            <b class="qoffer__price-now" data-money="now"></b>
+                            <s class="qoffer__price-old" data-if="sale" data-money="was"></s>
+                        </div>
+
+                        {# countdown — يوم / ساعة / دقيقة / ثانية (duration set by merchant) #}
+                        {% set total_secs = (component.duration_days|default(0)) * 86400 + (component.duration_hours|default(0)) * 3600 + (component.duration_minutes|default(0)) * 60 %}
+                        <div class="qoffer__time" data-secs="{{ total_secs }}" data-key="qoffer-{{ position }}-">
+                            <div class="qoffer__cell"><b data-d>00</b><span>{{ trans('blocks.qissa.countdown_day') }}</span></div>
+                            <div class="qoffer__cell"><b data-h>00</b><span>{{ trans('blocks.qissa.countdown_hour') }}</span></div>
+                            <div class="qoffer__cell"><b data-m>00</b><span>{{ trans('blocks.qissa.countdown_minute') }}</span></div>
+                            <div class="qoffer__cell"><b data-s>00</b><span>{{ trans('blocks.qissa.countdown_second') }}</span></div>
+                        </div>
+
+                        {# buttons — like LEFT, add-to-cart fills RIGHT #}
+                        <div class="qoffer__btns">
+                            <button class="qoffer__like" aria-label="{{ trans('blocks.qissa.wishlist') }}">
+                                <i class="sicon-heart"></i>
+                            </button>
+                            <button class="qoffer__add qoffer__add--oos" type="button" disabled data-if="out">
+                                <span>{{ trans('blocks.qissa.out_of_stock') }}</span>
+                            </button>
+                            <button class="qoffer__add" type="button" data-if="!out">
+                                <span>{{ trans('blocks.qissa.add_to_cart') }}</span>
+                                <i class="sicon-shopping-bag"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {# image (right in RTL) #}
+                    <a class="qoffer__img" data-href>
+                        {# the card's rule: the merchant's promotion title only (qprod-card.twig) #}
+                        <span class="qoffer__badge" data-if="promo" data-promo></span>
+                        <img alt="" loading="lazy"/>
+                    </a>
+                </article>
+            </template>
 
             {# mobile carousel nav (Figma node 6036:21602) — hidden on desktop.
                RTL: products flow right→left, so the LEFT (primary) arrow advances. #}
+            {% if component.products|length > 1 %}
             <div class="qoffers__nav" data-qoffers-nav>
                 <button type="button" class="qoffers__nav-btn is-primary" data-qoffers-fwd aria-label="{{ trans('blocks.qissa.next') }}">
                     <i class="sicon-arrow-left"></i>
@@ -112,6 +110,7 @@
                     <i class="sicon-arrow-right"></i>
                 </button>
             </div>
+            {% endif %}
 
         </div>
     </div>
@@ -153,9 +152,8 @@
     var nav  = sec.querySelector('[data-qoffers-nav]');
     var fwd  = sec.querySelector('[data-qoffers-fwd]');   // left/primary → next product
     var back = sec.querySelector('[data-qoffers-back]');  // right → previous product
-    if(!row) return;
-    var cards = Array.prototype.slice.call(row.querySelectorAll('.qoffer'));
-    if(cards.length <= 1){ if(nav) nav.style.display = 'none'; return; }  // single offer → no arrows
+    if(!row || !nav) return;                              // single offer → no arrows
+    var cards = [];
 
     // which card is currently centered in the viewport
     function current(){
@@ -185,7 +183,13 @@
       if(raf) cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function(){ sync(); });
     }, { passive: true });
-    sync(0);
+    // the cards arrive after the page (qissa-list-cards.js says when one is in)
+    row.addEventListener('qoffer:drawn', function(){
+      cards = Array.prototype.slice.call(row.querySelectorAll('.qoffer'));
+      nav.style.display = cards.length > 1 ? '' : 'none';
+      sync(0);
+      tick();
+    });
   });
 })();
 </script>

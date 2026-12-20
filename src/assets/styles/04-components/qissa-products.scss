@@ -67,13 +67,20 @@ $qprods-phi: .0062, .0228, .0668, .1587, .3085, .5, .6915, .8413, .9332, .9772, 
   }
 
   // ---- grid: four cards at the shared card width (qprod-card.scss) ----
+  // Salla's products list: the element is the box, its wrapper the grid
   &__grid {
-    display: grid;
-    grid-template-columns: repeat(4, var(--qcard-w, minmax(0, 1fr)));
-    justify-content: center;
-    gap: var(--qcard-gap);
+    display: block;
     width: 100%;
-    direction: rtl;
+
+    .s-products-list-wrapper {
+      display: grid;
+      grid-template-columns: repeat(4, var(--qcard-w, minmax(0, 1fr)));
+      justify-content: center;
+      gap: var(--qcard-gap);
+      width: 100%;
+      margin: 0;
+      direction: rtl;
+    }
   }
 
   // ---- optional «عرض الكل» under the grid ----
@@ -118,7 +125,7 @@ $qprods-phi: .0062, .0228, .0668, .1587, .3085, .5, .6915, .8413, .9332, .9772, 
   // row would leave at one card's width.
   // No max-width here: four tracks fill the 1174.07 cap to 0.02px, and the
   // fourth must fit for a widened card to sit beside the other two.
-  .qprods__grid:not(:has(> .qprod:nth-child(4))) {
+  .qprods__grid .s-products-list-wrapper:not(:has(> :nth-child(4))) {
     grid-template-columns: repeat(auto-fit, var(--qcard-w, 280.99px));
     justify-content: center;
     max-width: none;
@@ -133,10 +140,10 @@ $qprods-phi: .0062, .0228, .0668, .1587, .3085, .5, .6915, .8413, .9332, .9772, 
 
 // ---- tablet: 3 then 2 cols ----
 @media (max-width: 1200px) {
-  .qprods__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qprods__grid .s-products-list-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .qprods__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qprods__grid .s-products-list-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 // ---- mobile: Figma 290:7925 — heading block, 24 gap, 2-col grid ----
@@ -160,11 +167,11 @@ $qprods-phi: .0062, .0228, .0668, .1587, .3085, .5, .6915, .8413, .9332, .9772, 
     line-height: 25.58px;
   }
 
-  .qprods__grid {
+  .qprods__grid .s-products-list-wrapper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;   // 524:1410 — cards 182.17 wide
 
-    > .qprod:not(.qprod--v2) { min-height: 343.83px; }   // Figma's mobile grid rows (the first card; v2 sizes itself)
+    > custom-salla-product-card:not(.qprod--v2) { min-height: 343.83px; }   // Figma's mobile grid rows (the first card; v2 sizes itself)
   }
 
   // «عرض الكل»: the grid's full width, at the phone card button's height/radius
@@ -270,4 +277,55 @@ $qprods-phi: .0062, .0228, .0668, .1587, .3085, .5, .6915, .8413, .9332, .9772, 
       line-height: 25.27px;
     }
   }
+}
+
+// ====================================================================
+// Salla's products list inside a section that lays its cards out itself
+// (the Product Hero, the offers, featured-products-style3): the list's own
+// boxes step aside and the cards sit straight in the section's grid or row.
+// ====================================================================
+.qlist-flat,
+.qlist-flat .s-products-list-wrapper,
+qissa-pack-card,
+qissa-offer-card { display: contents; }
+.qlist-flat .s-infinite-scroll-status { display: none; }
+
+// ---- the cards' place while the list is still asking for its products ----
+// Measured heights of the drawn cards, a touch under, so nothing below jumps.
+.qprods__grid,
+.qbund__grid {
+  // the home cards fill their photo box, whatever the store's photo fit says
+  custom-salla-product-card .qprod__img img.s-product-card-image-contain { object-fit: cover; }
+
+  &:not(:has(custom-salla-product-card)) {
+    min-height: calc(var(--rows) * var(--card) + (var(--rows) - 1) * var(--gap));
+  }
+}
+.qprods__grid { --rows: var(--r4); --card: 425px; --gap: var(--qcard-gap); }
+.qbund__grid { --rows: var(--r2); --card: 535px; --gap: 12.75px; }
+
+// Salla's button draws itself a moment after its card: its height is kept for it
+[data-photos] .qprod__btns salla-add-product-button { min-height: 49px; }
+
+.qlist-flat:not(:has(.qpack__card, .qoffer, custom-salla-product-card)) {
+  display: block;
+  min-height: var(--hold, 0);
+}
+.qpack { --hold: min(503px, 35vw); }
+.qpack--v2 { --hold: min(618px, 43vw); }
+.qdhero { --hold: 314px; }
+.qoffers { --hold: 300px; }
+
+@media (max-width: 1200px) { .qprods__grid { --rows: var(--r3); } }
+@media (max-width: 1100px) { .qdhero { --hold: 50vw; } }
+@media (max-width: 900px) { .qprods__grid { --rows: var(--r2); } }
+@media (max-width: 768px) {
+  .qprods__grid,
+  .qbund__grid { --card: calc(112px + 49.5vw); --gap: 8px; }
+  [data-photos] .qprod__btns salla-add-product-button { min-height: 45px; }
+  .qpack { --hold: 146vw; }
+  .qpack--v2 { --hold: 133vw; }
+  .qdhero { --hold: 122vw; }
+  .qdhero__grid[data-qdh-mobile='grid'] { --hold: 78vw; }
+  .qoffers { --hold: 193px; }
 }

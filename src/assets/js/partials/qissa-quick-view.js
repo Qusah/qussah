@@ -615,7 +615,7 @@ function cardData(card) {
 }
 
 const details = new Map();
-function getDetails(id) {
+export function getDetails(id) {
   if (!details.has(id)) {
     details.set(id, salla.product.getDetails(id, ['images', 'options', 'rating'])
       .then(res => res && res.data)

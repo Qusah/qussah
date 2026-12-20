@@ -5,12 +5,18 @@
   contents, «اشترِ الآن»): js/partials/qissa-pack-card.js, which wires every
   [data-qpack] card on the page.
 
+  The products come through <salla-products-list>, as Salla's theme review asks:
+  it draws one <qissa-pack-card> per product, and each copies the <template>
+  below and fills in the product's own parts (js/partials/qissa-list-cards.js —
+  data-if, data-text, data-money, data-href and data-photo are read there). One
+  template per <section>.
+
   The details read, top to bottom: the small line, the name, the product's
   subtitle; the price; sold and rating; what the pack holds; the button. On
   phones the heading and the price sit above the gallery (CSS order).
 
   Params:
-    product          Product  required
+    products         Product[]  required; one card each
     card_class       string   extra classes (qissa-dual-hero: 'qdhero__card qpack__card--compact')
     name_tag         string   heading level of the product name (default h2)
     eyebrow          string   the small line above the name; empty hides it
@@ -18,8 +24,8 @@
     show_thumbnails, show_rating, show_sold, show_inside, show_price, show_buy, show_discount
                      bool     per-element switches (qissa-dual-hero; show_discount in both blocks); unset reads as on
     discount_color   string   colour of «خصم 14%»; empty = the cards' red (v2) / the struck price's colour
-    tag              string   a red tag on the photo (qissa-package: its own words, else the promotion title);
-                              empty/false/unset hides it
+    tag              string   a red tag on the photo (qissa-package's own words); empty/false/unset hides it
+    tag_from_product bool     the tag is the product's promotion title instead (none → no tag)
     look             string   'v2' = the Oct 2026 redesign (Figma «مجموعة المنزل · Desktop 1400» 723:761,
                               mobile 721:620; qissa-package's new_card_design): sold and rating over the
                               name, «تتضمن الآتي:» and the contents three across, the price and the button at
@@ -39,59 +45,54 @@
 {% set show_discount = show_discount is not defined or show_discount is null or show_discount %}
 {% set v2 = look is defined and look == 'v2' %}
 
-{# real photos only — skip videos / 3D models a gallery can't show #}
-{% set images = [] %}
-{% for im in product.images|default([]) %}
-    {% if im.url and not im.video_url and im.type != 'video' %}
-        {% set images = images|merge([im]) %}
-    {% endif %}
-{% endfor %}
-{% if images is empty %}
-    {% set images = [{ 'url': product.image.url, 'alt': product.name }] %}
-{% endif %}
+{% set ids = products|map((product) => product.id)|join(',') %}
 
+<salla-products-list class="qlist-flat"
+    source="selected"
+    source-value="[{{ ids }}]"
+    limit="{{ products|length }}"
+    product-card-component="qissa-pack-card">
+</salla-products-list>
+
+<template data-card>
 <article class="qpack__card{{ v2 ? ' qpack__card--v2' : '' }}{{ ribbon ? ' qpack__card--ribbon' : '' }}{{ card_class ? ' ' ~ card_class : '' }}" data-qpack>
 
     {# ---- gallery: swipeable main image, arrows, thumbnails ---- #}
     <div class="qpack__gallery">
         <div class="qpack__stage">
             <div class="qpack__main" data-qpack-main>
-                {% for img in images %}
-                    <a class="qpack__slide" href="{{ product.url }}" data-qpack-slide="{{ loop.index0 }}" draggable="false">
-                        <img src="{{ img.url }}" alt="{{ img.alt|default(product.name) }}" loading="lazy" draggable="false"/>
-                    </a>
-                {% endfor %}
+                <a class="qpack__slide" data-photo data-href data-qpack-slide draggable="false">
+                    <img alt="" loading="lazy" draggable="false"/>
+                </a>
             </div>
             {# the tag, as the product cards wear theirs; a title with commas turns its parts (qpromo-badge) #}
             {% if tag is defined and tag %}
                 {% include 'components.partials.qpromo-badge' with { text: tag, class: 'qpack__tag' } %}
+            {% elseif tag_from_product is defined and tag_from_product %}
+                <span class="qpack__tag" data-if="promo" data-promo></span>
             {% endif %}
             {# v2: a dot per photo over the photo's foot, the one on show a long navy pill. They are the
                thumbnails to qissa-pack-card.js (same data attributes), so a tap goes to that photo #}
-            {% if v2 and images|length > 1 %}
-                <div class="qpack__dots" data-qpack-thumbs>
-                    {% for img in images %}
-                        <button type="button" class="qpack__thumb qpack__dot" data-qpack-thumb="{{ loop.index0 }}" aria-label="{{ trans('blocks.qissa.image') }} {{ loop.index }}"></button>
-                    {% endfor %}
+            {% if v2 %}
+                <div class="qpack__dots" data-qpack-thumbs data-many>
+                    <button type="button" class="qpack__thumb qpack__dot" data-photo data-qpack-thumb aria-label="{{ trans('blocks.qissa.image') }}"></button>
                 </div>
             {% endif %}
             {# rtl: the next photo comes in from the left, so the left arrow is "next" #}
-            {% if not v2 and images|length > 1 %}
-                <button type="button" class="qpack__nav qpack__nav--prev" data-qpack-nav="-1" aria-label="{{ trans('blocks.qissa.prev_photo') }}">
+            {% if not v2 %}
+                <button type="button" class="qpack__nav qpack__nav--prev" data-many data-qpack-nav="-1" aria-label="{{ trans('blocks.qissa.prev_photo') }}">
                     <img src="{{ 'images/qcard/arrow-right.svg' | asset }}" alt="" width="20" height="20"/>
                 </button>
-                <button type="button" class="qpack__nav qpack__nav--next" data-qpack-nav="1" aria-label="{{ trans('blocks.qissa.next_photo') }}">
+                <button type="button" class="qpack__nav qpack__nav--next" data-many data-qpack-nav="1" aria-label="{{ trans('blocks.qissa.next_photo') }}">
                     <img src="{{ 'images/qcard/arrow-left.svg' | asset }}" alt="" width="20" height="20"/>
                 </button>
             {% endif %}
         </div>
-        {% if not v2 and show_thumbnails and images|length > 1 %}
-            <div class="qpack__thumbs" data-qpack-thumbs>
-                {% for img in images %}
-                    <button type="button" class="qpack__thumb" data-qpack-thumb="{{ loop.index0 }}" aria-label="{{ trans('blocks.qissa.image') }} {{ loop.index }}">
-                        <img src="{{ img.url }}" alt="" loading="lazy"/>
-                    </button>
-                {% endfor %}
+        {% if not v2 and show_thumbnails %}
+            <div class="qpack__thumbs" data-qpack-thumbs data-many>
+                <button type="button" class="qpack__thumb" data-photo data-qpack-thumb aria-label="{{ trans('blocks.qissa.image') }}">
+                    <img alt="" loading="lazy"/>
+                </button>
             </div>
         {% endif %}
     </div>
@@ -114,12 +115,12 @@
     {# ---- details ---- #}
     {# The parts are captured first and printed at the end in the look's order. #}
     <div class="qpack__info">
-        {% set name %}<{{ name_tag }} class="qpack__name"><a href="{{ product.url }}">{{ product.name }}</a></{{ name_tag }}>{% endset %}
+        {% set name %}<{{ name_tag }} class="qpack__name"><a data-href data-text="name"></a></{{ name_tag }}>{% endset %}
         {% if not v2 %}
         <div class="qpack__head">
             {% if eyebrow %}<p class="qpack__eyebrow">{{ eyebrow }}</p>{% endif %}
             {{ name }}
-            {% if product.subtitle %}<p class="qpack__sub">{{ product.subtitle }}</p>{% endif %}
+            <p class="qpack__sub" data-if="sub" data-text="sub"></p>
         </div>
         {% endif %}
 
@@ -127,98 +128,63 @@
         {% set price %}
         {% if show_price %}
             <div class="qpack__price">
-                {% if product.is_on_sale %}
-                    <b class="qpack__price-now">{{ product.sale_price|money }}</b>
-                    {# what it was and the discount, together: v2 stacks them small beside the price, so the
-                       price leads (ClickUp z91pu69qbp); the other looks run them on the price's line #}
-                    <span class="qpack__price-was">
-                        <s class="qpack__price-old">{{ product.regular_price|money }}</s>
-                        {# «خصم 14%» — from the two prices, rounded down so it never claims more than the
-                           real discount; not shown under 1% (ClickUp z91pu68tp9). No sums or comparisons on
-                           prices here: Salla's renderer drops the whole section over them (the hero vanished
-                           from the preview, Nov 2026). The two prices go out as text; qissa-pack-card.js works
-                           out the percent and shows it. #}
-                        {% if show_discount and product.regular_price %}
-                            <span class="qpack__price-off" data-was="{{ product.regular_price|money|striptags|trim }}" data-now="{{ product.sale_price|money|striptags|trim }}" data-text="{{ trans('blocks.qissa.discount_off') }}"{% if discount_color is defined and discount_color %} style="color: {{ discount_color }}"{% endif %} hidden></span>
-                        {% endif %}
-                    </span>
-                {% else %}
-                    <b class="qpack__price-now">{{ product.price|money }}</b>
-                {% endif %}
+                <b class="qpack__price-now" data-money="now"></b>
+                {# what it was and the discount, together: v2 stacks them small beside the price, so the
+                   price leads (ClickUp z91pu69qbp); the other looks run them on the price's line #}
+                <span class="qpack__price-was" data-if="sale">
+                    <s class="qpack__price-old" data-money="was"></s>
+                    {# «خصم 14%» — from the two prices, rounded down so it never claims more than the
+                       real discount; not shown under 1% (ClickUp z91pu68tp9). qissa-pack-card.js works
+                       out the percent and shows it. #}
+                    {% if show_discount %}
+                        <span class="qpack__price-off" data-was data-now data-text-off="{{ trans('blocks.qissa.discount_off') }}"{% if discount_color is defined and discount_color %} style="color: {{ discount_color }}"{% endif %} hidden></span>
+                    {% endif %}
+                </span>
             </div>
         {% endif %}
         {% endset %}
         {% if not v2 %}{{ price }}{% endif %}
 
         {# sold (right) and rating (left) on one row. The sold figure is rounded
-           («مباع +300 مرة») and not shown under 10: partials/qsold-count.twig.
+           («مباع +300 مرة») and not shown under 10: js/partials/qissa-sold-count.js.
            The flame is the frame's, one drawing per layout. The rating reads
            like the product cards' (asked for over the frame's «4.8 ★ تقييمان»):
-           one star and the value in brackets.
-           The home page's product objects come without the sold count and the
-           rating (only the products API carries them), so a missing line is
-           printed into a <template data-qpack-stats> and app.js
-           hydrateCardMeta() puts the figures in after load, as it does for the
-           product cards — or drops the line when there is nothing to say. #}
-        {% set has_rating = show_rating and product.rating and product.rating.stars %}
-        {% set has_sold = show_sold and product.sold_quantity >= 10 %}
-        {% set late_sold = show_sold and not has_sold %}
-        {% set late_rating = show_rating and not has_rating %}
-        {# the rating line as the script fills it: «(5.0)» and the star (v2: «4.8», no brackets — data-bare) #}
-        {% set rating_line %}
-            {% if v2 %}
-                <p class="qpack__rating" data-bare><span></span><picture><source media="(max-width: 768px)" srcset="{{ 'images/qcard/hero-star-sm.svg' | asset }}"/><img src="{{ 'images/qcard/hero-star.svg' | asset }}" alt="" width="21" height="21"/></picture></p>
-            {% else %}
-                <p class="qpack__rating"><span></span><img src="{{ 'images/qcard/star.svg' | asset }}" alt="" width="17" height="17"/></p>
-            {% endif %}
-        {% endset %}
-        {% set sold_figure %}{% if has_sold %}{% include 'components.partials.qsold-count' with { count: product.sold_quantity } %}{% else %}<bdi></bdi>{% endif %}{% endset %}
-        {% set sold_line %}
-            {% if v2 %}
-                {# «+500 مرة شراء»: the frame's words, the store's rounded figure (partials/qsold-count) #}
-                <p class="qpack__sold">
-                    <picture>
-                        <source media="(max-width: 768px)" srcset="{{ 'images/qcard/hero-flame.svg' | asset }}"/>
-                        <img src="{{ 'images/qcard/hero-flame-lg.svg' | asset }}" alt="" width="16" height="22"/>
-                    </picture>
-                    <span>{{ sold_figure }} {{ trans('blocks.qissa.times_bought') }}</span>
-                </p>
-            {% else %}
-            <p class="qpack__sold">
-                <picture>
-                    <source media="(max-width: 768px)" srcset="{{ 'images/qcard/flame.svg' | asset }}"/>
-                    <img src="{{ 'images/qcard/flame-lg.svg' | asset }}" alt="" width="16" height="21"/>
-                </picture>
-                <span>{{ trans('blocks.qissa.sold') }} {{ sold_figure }} {{ trans('blocks.qissa.times') }}</span>
-            </p>
-            {% endif %}
-        {% endset %}
-        {% set rating_now %}
-            {% if v2 %}
-                <p class="qpack__rating" data-bare><span>{{ has_rating ? product.rating.stars|number_format(1, '.', '') : '' }}</span><picture><source media="(max-width: 768px)" srcset="{{ 'images/qcard/hero-star-sm.svg' | asset }}"/><img src="{{ 'images/qcard/hero-star.svg' | asset }}" alt="" width="21" height="21"/></picture></p>
-            {% else %}
-                <p class="qpack__rating">
-                    <span>({{ has_rating ? product.rating.stars|number_format(1, '.', '') : '' }})</span>
-                    <img src="{{ 'images/qcard/star.svg' | asset }}" alt="" width="17" height="17"/>
-                </p>
-            {% endif %}
-        {% endset %}
+           one star and the value in brackets. A line with nothing to say goes, and
+           with both gone, the row. #}
         {% set stats %}
-        {% if has_rating or has_sold %}
+        {% if show_sold or show_rating %}
             <div class="qpack__stats">
-                {% if has_sold %}
-                    {{ sold_line }}
-                {% elseif late_sold %}
-                    <template data-qpack-stats="{{ product.id }}">{{ sold_line }}</template>
+                {% if show_sold %}
+                    {% if v2 %}
+                        {# «+500 مرة شراء»: the frame's words, the store's rounded figure (js/partials/qissa-sold-count.js) #}
+                        <p class="qpack__sold" data-if="sold">
+                            <picture>
+                                <source media="(max-width: 768px)" srcset="{{ 'images/qcard/hero-flame.svg' | asset }}"/>
+                                <img src="{{ 'images/qcard/hero-flame-lg.svg' | asset }}" alt="" width="16" height="22"/>
+                            </picture>
+                            <span><bdi data-text="sold"></bdi> {{ trans('blocks.qissa.times_bought') }}</span>
+                        </p>
+                    {% else %}
+                        <p class="qpack__sold" data-if="sold">
+                            <picture>
+                                <source media="(max-width: 768px)" srcset="{{ 'images/qcard/flame.svg' | asset }}"/>
+                                <img src="{{ 'images/qcard/flame-lg.svg' | asset }}" alt="" width="16" height="21"/>
+                            </picture>
+                            <span>{{ trans('blocks.qissa.sold') }} <bdi data-text="sold"></bdi> {{ trans('blocks.qissa.times') }}</span>
+                        </p>
+                    {% endif %}
                 {% endif %}
-                {% if has_rating %}
-                    {{ rating_now }}
-                {% elseif late_rating %}
-                    <template data-qpack-stats="{{ product.id }}">{{ rating_line }}</template>
+                {% if show_rating %}
+                    {% if v2 %}
+                        <p class="qpack__rating" data-if="stars"><span data-text="stars"></span><picture><source media="(max-width: 768px)" srcset="{{ 'images/qcard/hero-star-sm.svg' | asset }}"/><img src="{{ 'images/qcard/hero-star.svg' | asset }}" alt="" width="21" height="21"/></picture></p>
+                    {% else %}
+                        <p class="qpack__rating" data-if="stars">
+                            <span>(<span data-text="stars"></span>)</span>
+                            <img src="{{ 'images/qcard/star.svg' | asset }}" alt="" width="17" height="17"/>
+                        </p>
+                    {% endif %}
                 {% endif %}
             </div>
-        {% elseif late_sold or late_rating %}
-            <template data-qpack-stats="{{ product.id }}"><div class="qpack__stats">{% if late_sold %}{{ sold_line }}{% endif %}{% if late_rating %}{{ rating_line }}{% endif %}</div></template>
         {% endif %}
         {% endset %}
         {% if not v2 %}{{ stats }}{% endif %}
@@ -228,7 +194,7 @@
            Otherwise filled by qissa-pack-card.js from the product description (the quick view's own parser);
            hidden when the description lists nothing. The label is the quick view's (a package by its name, a
            carton otherwise) and is read out only. #}
-        {% set inside_label = trans(product.name matches '/بكج|باقة|مجموعة/' ? 'blocks.qissa.inside_pack' : 'blocks.qissa.inside_box') %}
+        {% set inside_label %}data-pack="{{ trans('blocks.qissa.inside_pack') }}" data-box="{{ trans('blocks.qissa.inside_box') }}"{% endset %}
         {% set inside_manual = inside_items is defined and inside_items is not null %}
         {% set inside_list = [] %}
         {% if inside_manual and inside_items is iterable %}
@@ -237,24 +203,21 @@
         {% set inside %}
         {% if show_inside and inside_manual %}
             {% if inside_list|length %}
-                <ul class="qpack__inside" aria-label="{{ inside_label }}">
+                <ul class="qpack__inside" {{ inside_label }}>
                     {% for item in inside_list %}
                         <li class="qpack__inside-item" title="{{ item.qty }} {{ item.name }}">{% if item.qty %}<b>{{ item.qty }}</b>{% endif %}{% if item.name %}<span>{{ item.name }}</span>{% endif %}</li>
                     {% endfor %}
                 </ul>
             {% endif %}
         {% elseif show_inside %}
-            <ul class="qpack__inside" aria-label="{{ inside_label }}" data-qpack-inside="{{ product.description|default('')|slice(0, 5000) }}" hidden></ul>
+            <ul class="qpack__inside" {{ inside_label }} data-qpack-inside hidden></ul>
         {% endif %}
         {% endset %}
 
         {% set buy %}
         {% if show_buy %}
-            {% if product.is_out_of_stock %}
-                <button type="button" class="qpack__buy-btn qpack__buy-btn--oos" disabled>{{ trans('blocks.qissa.out_of_stock') }}</button>
-            {% else %}
-                <button type="button" class="qpack__buy-btn" data-qpack-buy data-id="{{ product.id }}" data-url="{{ product.url }}" data-cart="{{ link('/cart') }}">{{ trans('blocks.qissa.buy_now') }}</button>
-            {% endif %}
+            <button type="button" class="qpack__buy-btn qpack__buy-btn--oos" disabled data-if="out">{{ trans('blocks.qissa.out_of_stock') }}</button>
+            <button type="button" class="qpack__buy-btn" data-if="!out" data-qpack-buy data-cart="{{ link('/cart') }}">{{ trans('blocks.qissa.buy_now') }}</button>
         {% endif %}
         {% endset %}
 
@@ -280,3 +243,4 @@
         {% endif %}
     </div>
 </article>
+</template>

@@ -2,6 +2,7 @@ import BasePage from '../base-page';
 import { enhanceCarousels } from './card-carousel';
 import { bootQuickView, enhanceJsCard } from './qissa-quick-view';
 import { initPackCards, priceNum } from './qissa-pack-card';
+import { photosOf } from './qissa-list-cards';   // also defines the Product Hero and offers cards
 import { bindGallery } from './image-viewer';
 import { soldLabel } from './qissa-sold-count';
 import { qword } from './qissa-words';
@@ -96,6 +97,20 @@ class ProductCard extends HTMLElement {
       })
       
       this.render()
+
+      // The home sections (data-photos): the products list brings the main photo only, so the rest come
+      // for the whole page in one request, and the photo turns into the swipe carousel. Only the photo:
+      // drawing the card again would empty Salla's button for a moment and the card would jump.
+      if (!this.product.images && this.closest('[data-photos]')) {
+        photosOf(this.product.id).then((images) => {
+          this.product.images = images;
+          this.cardPhotos = this.getCardImages();
+          const photo = this.querySelector('.qprod__img > a, .s-product-card-image > a');
+          if (!photo || this.cardPhotos.length < 2) return;
+          photo.outerHTML = this.getCardMedia() + this.getCarouselDots();
+          this.initCarousels();
+        });
+      }
   }
 
   initCircleBar() {
@@ -207,7 +222,8 @@ class ProductCard extends HTMLElement {
     /**
      *  Minimal card.
      */
-    this.minimal = this.hasAttribute('minimal');
+    // data-cards: a products list makes its own cards, so it names their look (featured-products-style3)
+    this.minimal = this.hasAttribute('minimal') || !!this.closest('[data-cards="minimal"]');
   
     /**
      *  Special card.

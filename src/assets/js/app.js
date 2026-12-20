@@ -389,16 +389,12 @@ isElementLoaded(selector, timeout = 8000){
    * cards on the page, and the answers merged. Each card gets the same two lines
    * the JS card (product-card.js) and partials/qprod-card.twig draw. A card with
    * no rating keeps an empty line in its place, so every card measures the same.
-   * The Product Hero (partials/qpack-card.twig) leaves its sold / rating lines
-   * in <template data-qpack-stats> for the same reason; the same answers fill them.
    */
   hydrateCardMeta() {
     const bare = c => !c.querySelector('.qprod__sold, .qprod__rating:not(.is-empty)');
-    const cards = [...document.querySelectorAll('.qprod, custom-salla-product-card.qprod-js')].filter(c => c.querySelector('.qprod__info') && bare(c) && !c.hasAttribute('data-qmeta'))
-      .concat([...document.querySelectorAll('template[data-qpack-stats]:not([data-qmeta])')]);
+    const cards = [...document.querySelectorAll('.qprod, custom-salla-product-card.qprod-js')].filter(c => c.querySelector('.qprod__info') && bare(c) && !c.hasAttribute('data-qmeta'));
     if (!cards.length || !(salla.product && salla.product.fetch)) return;
     const idOf = (card) => {
-      if (card.dataset.qpackStats) return card.dataset.qpackStats;
       const like = card.querySelector('.qprod__like[data-id]');
       if (like) return like.dataset.id;
       const m = /id:\s*'(\d+)'/.exec((card.querySelector('.qprod__add') || card).getAttribute('onclick') || '');
@@ -426,17 +422,6 @@ isElementLoaded(selector, timeout = 8000){
           <span>${word('sold')} <bdi>${sold}</bdi> ${word('times')}</span>
         </p>` : '';
       (byId.get(String(product.id)) || []).forEach((card) => {
-        // the hero's lines: their own markup with the figures in; a line with
-        // nothing to say (sold under 10, no rating) goes, and with both gone, all
-        if (card.dataset.qpackStats) {
-          const row = card.content.cloneNode(true);
-          const s = row.querySelector('.qpack__sold');
-          const r = row.querySelector('.qpack__rating');
-          if (s) { if (sold) s.querySelector('bdi').textContent = sold; else s.remove(); }
-          if (r) { if (stars) r.firstElementChild.textContent = r.hasAttribute('data-bare') ? stars.toFixed(1) : `(${stars.toFixed(1)})`; else r.remove(); }
-          if (row.querySelector('p')) card.replaceWith(row);
-          return;
-        }
         if (!bare(card)) return;
         card.querySelectorAll('.qprod__rating').forEach(el => el.remove());
         card.querySelector('.qprod__info').insertAdjacentHTML('beforeend', rating + line);

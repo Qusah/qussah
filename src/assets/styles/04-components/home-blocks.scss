@@ -236,7 +236,19 @@
       &.is-active{
         display: grid;
       }
+
+      // Salla's products list: two to a row beside the big card, four without it
+      .s-products-list-wrapper{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+        @apply gap-2.5 sm:gap-8;
+      }
     }
+  }
+
+  @media (min-width: 1024px){
+    .tabs__item--wide .s-products-list-wrapper{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
   .tab-trigger{

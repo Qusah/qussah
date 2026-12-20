@@ -35,7 +35,7 @@ function fillDiscount(card) {
   const was = priceNum(off.dataset.was), now = priceNum(off.dataset.now);
   const n = was > now && now > 0 ? Math.floor((was - now) / was * 100) : 0;
   if (n < 1) return;
-  const parts = (off.dataset.text || '').replace(':pct', n).split('%');
+  const parts = (off.dataset.textOff || '').replace(':pct', n).split('%');
   off.textContent = parts[0];
   parts.slice(1).forEach((rest) => {
     const pct = off.appendChild(document.createElement('span'));

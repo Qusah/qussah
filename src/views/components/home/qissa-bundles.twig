@@ -10,8 +10,9 @@
 
 «بكجات قصة» — Figma "Qusah Re-Vamp": desktop 326:565, mobile 290:7685.
 The products section's heading (.qprods__head) over the shared Qussah card
-(partials/qprod-card): two wide cards to a row on desktop, the products
-section's two-column grid on phones. Hidden while no products are picked.
+(custom-salla-product-card, drawn by Salla's products list in the merchant's
+order): two wide cards to a row on desktop, the products section's two-column
+grid on phones. Hidden while no products are picked.
 #}
 {% set qv_on = (component.show_quick_view is defined and component.show_quick_view is not null) ? component.show_quick_view : true %}
 {% if component.products|length %}
@@ -30,11 +31,13 @@ section's two-column grid on phones. Hidden while no products are picked.
                 </div>
             {% endif %}
 
-            <div class="qbund__grid">
-                {% for product in component.products %}
-                    {% include 'components.partials.qprod-card' with { product: product } %}
-                {% endfor %}
-            </div>
+            {% set count = component.products|length %}
+            <salla-products-list class="qbund__grid" data-photos
+                source="selected"
+                source-value="[{{ component.products|map((product) => product.id)|join(',') }}]"
+                limit="{{ count }}"
+                style="--r2:{{ (count / 2)|round(0, 'ceil') }}">
+            </salla-products-list>
 
         </div>
     </div>

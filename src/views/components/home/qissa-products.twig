@@ -12,7 +12,8 @@
 | position                  | int       | sorting block                                     |
 
 Figma "Qusah Re-Vamp": desktop 326:1110, mobile 290:7925 — centred heading over
-a 4-col (2 on mobile) grid of the shared Qussah card (partials/qprod-card).
+a 4-col (2 on mobile) grid of the shared Qussah card, drawn by Salla's products list
+(custom-salla-product-card, js/partials/product-card.js) in the merchant's order.
 With show_background: desktop 326:681, mobile 290:8236 — the same heading and
 grid on a navy block carrying the brand pattern (images/qissa-pattern.png).
 The «عرض الكل» button isn't in those frames: it takes the design's cyan button
@@ -38,11 +39,14 @@ The «عرض الكل» button isn't in those frames: it takes the design's cyan
 
             {# 4-col grid (2 on mobile) #}
             {% if component.products|length %}
-            <div class="qprods__grid">
-                {% for product in component.products %}
-                    {% include 'components.partials.qprod-card' with { product: product } %}
-                {% endfor %}
-            </div>
+            {# --r4 / --r3 / --r2: the rows at 4, 3 and 2 columns — they hold the grid's height until the cards are in #}
+            {% set count = component.products|length %}
+            <salla-products-list class="qprods__grid" data-photos
+                source="selected"
+                source-value="[{{ component.products|map((product) => product.id)|join(',') }}]"
+                limit="{{ count }}"
+                style="--r4:{{ (count / 4)|round(0, 'ceil') }};--r3:{{ (count / 3)|round(0, 'ceil') }};--r2:{{ (count / 2)|round(0, 'ceil') }}">
+            </salla-products-list>
             {% else %}
             {# fallback: auto-show latest products when merchant hasn't selected any #}
             <salla-products-list source="latest" limit="8" class="qprods__fallback"></salla-products-list>

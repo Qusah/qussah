@@ -6,8 +6,8 @@
 | items[].name             | string    | Alias for title                                                     |
 | items[].type             | string    | category,most_sales,latest_products,chosen_products                 |
 | items[].featured_product | Null      |                                                                     |
-| items[].products[]       | Product[] |                                                                     |
-| items[].limit            | Int       | Number of products to be shown                                      |
+| items[].products.source  | string    |                                                                     |
+| items[].products.source_value | ?int[] | ids of sources (product_ids, categories_ids, brands_id..etc)       |
 | items[].id               | string    | Section id                                                          |
 | main_product             | array     |                                                                     |
 | main_product.id          | string    | string product id                                                   |
@@ -58,10 +58,13 @@
 
             <div class="tabs-wrapper flex flex-1">
                 {% for section in items %}
-                    <div id="{{ component_id }}-{{ section.id }}" class="tabs__item grid-cols-2 {{ main_product?'':'lg:grid-cols-4'}} {{ loop.first?'is-active':'' }}">
-                        {% for product in section.products|slice(0,main_product?4:8) %}
-                            <custom-salla-product-card product="{{product}}"></custom-salla-product-card>
-                        {% endfor %}
+                    <div id="{{ component_id }}-{{ section.id }}" class="tabs__item {{ main_product?'':'tabs__item--wide'}} {{ loop.first?'is-active':'' }}">
+                        <salla-products-list data-photos
+                          source="{{ section.products.source }}"
+                          limit="{{ main_product ? 4 : 8 }}"
+                          source-value="{{ section.products.source_value|json_encode }}"
+                          >
+                        </salla-products-list>
                     </div>
                 {% endfor %}
             </div>
