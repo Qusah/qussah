@@ -10,7 +10,6 @@
 
 /* ---- Section spacing (Figma) ---- */
 .s-blocks-wrapper.s-after-testimonials { margin-top: 0; }
-.s-block.qlist { margin-top: 0; padding-top: 0; }
 
 /* ---- Hide platform UI this store doesn't use ---- */
 /* Coupon-code input on the cart (store does not take coupon codes here) */
@@ -29,9 +28,6 @@
   opacity: 0 !important;
   pointer-events: none !important;
 }
-
-/* A second product-listing block on the same page: drop its duplicate toolbar */
-.s-block.qlist ~ .s-block.qlist .qlist__top { display: none !important; }
 
 /* ---- Highlight-cards visual order (Figma): stat · shop · banner ---- */
 .qhcards__row { display: flex; }

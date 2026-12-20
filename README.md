@@ -52,21 +52,18 @@ paths return 410 inside the Salla editor, so they must stay embedded.
 
 ## What's custom here
 
-**22 bespoke homepage sections**, each merchant-editable from the Salla dashboard:
+**16 bespoke homepage sections**, each merchant-editable from the Salla dashboard:
 
 | Section | Component | Section | Component |
 |---|---|---|---|
 | Hero | `qissa-hero` | Stats strip | `qissa-stats` |
-| Brand story | `qissa-story` | Factory showcase | `qissa-factory` |
-| Brand values | `qissa-values` | Feature banner | `qissa-feature-banner` |
-| Categories | `qissa-categories` | Media / press | `qissa-media` |
-| Featured products | `qissa-products` | Testimonials | `qissa-testimonials` |
-| Offers + countdown | `qissa-offers` | Influencer reviews | `qissa-video-reviews` |
-| Bundle package | `qissa-package` | Trust badges | `qissa-trust-badges` |
-| Dual product hero | `qissa-dual-hero` | Newsletter | `qissa-footer-newsletter` |
-| Dual product standard | `qissa-dual-standard` | Banner | `qissa-banner` |
-| All products | `qissa-all-products` | Video banner | `qissa-video-banner` |
-| Product listing | `qissa-listing` | Highlight cards | `qissa-highlight-cards` |
+| Brand story | `qissa-story` | Media / press | `qissa-media` |
+| Brand values | `qissa-values` | Testimonials | `qissa-testimonials` |
+| Featured products | `qissa-products` | Influencer reviews | `qissa-video-reviews` |
+| Offers + countdown | `qissa-offers` | Trust badges | `qissa-trust-badges` |
+| Bundle package | `qissa-package` | Newsletter | `qissa-footer-newsletter` |
+| Dual product hero | `qissa-dual-hero` | Banner | `qissa-banner` |
+| All products | `qissa-all-products` | Highlight cards | `qissa-highlight-cards` |
 
 **Beyond the homepage** — rebuilt product detail page, cart, wishlist, notifications,
 customer account layout, header with mega-menu, and a footer carrying payment methods and

@@ -28,16 +28,15 @@ it doesn't go in the code.
 
 ### Homepage sections (top → bottom) and status
 1. Hero + header — **done** (`qissa-hero` + `header.twig`)
-2. Categories "تسوق حسب الفئات" — **done** (`qissa-categories`)
-3. Products grid "منتجات مميزة" — **done** (`qissa-products`)
-4. Banner "نظافة بيتك تبدأ من هنا" — **done** (`qissa-banner`)
-5. Products carousel "عرض كل المنتجات" — todo
-6. 3-up banner strip "+152 منتج" — todo
-7. Offers "عروض تنتهى قريبا" + countdown — **done** (`qissa-offers`)
-8. Banner "لأن بيتك يستاهل الأفضل" — todo
-9. Testimonials carousel — todo
-10. Trust badges strip — todo
-11. Footer + newsletter — todo
+2. Products grid "منتجات مميزة" — **done** (`qissa-products`)
+3. Banner "نظافة بيتك تبدأ من هنا" — **done** (`qissa-banner`)
+4. Products carousel "عرض كل المنتجات" — todo
+5. 3-up banner strip "+152 منتج" — todo
+6. Offers "عروض تنتهى قريبا" + countdown — **done** (`qissa-offers`)
+7. Banner "لأن بيتك يستاهل الأفضل" — todo
+8. Testimonials carousel — todo
+9. Trust badges strip — todo
+10. Footer + newsletter — todo
 
 ---
 
