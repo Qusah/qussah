@@ -2,7 +2,7 @@ import BasePage from '../base-page';
 import { enhanceCarousels } from './card-carousel';
 import { bootQuickView, enhanceJsCard } from './qissa-quick-view';
 import { initPackCards, priceNum } from './qissa-pack-card';
-import { photosOf } from './qissa-list-cards';   // also defines the Product Hero and offers cards
+import { keepPhoto, photoNow, photosOf } from './qissa-list-cards';   // also defines the Product Hero and offers cards
 import { bindGallery } from './image-viewer';
 import { soldLabel } from './qissa-sold-count';
 import { qword } from './qissa-words';
@@ -107,7 +107,9 @@ class ProductCard extends HTMLElement {
           this.cardPhotos = this.getCardImages();
           const photo = this.querySelector('.qprod__img > a, .s-product-card-image > a');
           if (!photo || this.cardPhotos.length < 2) return;
+          const old = photoNow(photo.querySelector('img'));
           photo.outerHTML = this.getCardMedia() + this.getCarouselDots();
+          keepPhoto(old, this.querySelector('.qpc-slide img'));
           this.initCarousels();
         });
       }

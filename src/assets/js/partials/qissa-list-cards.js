@@ -52,6 +52,15 @@ export function photosOf(productId) {
   return photos.get(id);
 }
 
+// The gallery's first photo is the main one in another file: the one already on
+// show stays behind it until it has loaded, so the card never blinks empty.
+export function keepPhoto(old, img) {
+  if (!old || !img || !old.currentSrc || img.complete && img.naturalWidth) return;
+  img.style.background = `url("${old.currentSrc}") center / ${old.fit || 'cover'} no-repeat`;
+  img.addEventListener('load', () => { img.style.background = ''; }, { once: true });
+}
+export const photoNow = img => img && { currentSrc: img.naturalWidth ? img.currentSrc : '', fit: getComputedStyle(img).objectFit };
+
 /* ------------------------------------------------------------ the template */
 function fill(root, values, url) {
   root.querySelectorAll('[data-if]').forEach((el) => {
@@ -110,7 +119,10 @@ class PackCard extends ListCard {
     ]).then(([images, html]) => {
       this.product.images = images;
       this.html = html;
-      if ((images.length > 1 || html) && this.isConnected) this.draw();
+      if (!(images.length > 1 || html) || !this.isConnected) return;
+      const old = photoNow(this.querySelector('.qpack__slide img'));
+      this.draw();
+      keepPhoto(old, this.querySelector('.qpack__slide img'));
     });
   }
 
